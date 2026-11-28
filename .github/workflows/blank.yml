@@ -1,10 +1,10 @@
-name: Build C OMAR POS V7.9 Signed
+name: Build C OMAR POS V7.19 Signed
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'C_OMAR_POS_V7_9_Design_Source.zip'
+      - 'C_OMAR_POS_V7_19_Icon_Source.zip'
       - '.github/workflows/blank.yml'
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project
-        run: unzip -o C_OMAR_POS_V7_9_Design_Source.zip -d project
+        run: unzip -o C_OMAR_POS_V7_19_Icon_Source.zip -d project
 
       - name: Build APK
         run: |
@@ -51,13 +51,12 @@ jobs:
             --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEY_PASSWORD \
-            --out signed/C-OMAR-POS-V7.9.apk "$APK"
-          "$APKSIGNER" verify --print-certs signed/C-OMAR-POS-V7.9.apk
+            --out signed/C-OMAR-POS-V7.19.apk "$APK"
+          "$APKSIGNER" verify --print-certs signed/C-OMAR-POS-V7.19.apk
 
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:
-          name: C-OMAR-POS-V7.9-PRO
+          name: C-OMAR-POS-V7.19-PRO
           path: signed/*.apk
           if-no-files-found: error
-          
