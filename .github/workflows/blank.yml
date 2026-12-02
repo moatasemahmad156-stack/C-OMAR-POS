@@ -1,4 +1,4 @@
-name: C OMAR POS V8.5.1 ULTRA SECURITY
+name: C OMAR POS V8.5.2 ULTRA SECURITY
 
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
       - name: Extract project
         run: |
           mkdir -p project
-          unzip -q C_OMAR_POS_V8_5_1_SDK36_Source.zip -d project
+          unzip -q C_OMAR_POS_V8_5_2_SQLCipher_Fix_Source.zip -d project
 
       - name: Build and sign release
         env:
@@ -60,15 +60,15 @@ jobs:
             --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEY_PASSWORD \
-            --out C-OMAR-POS-V8.5.1-ULTRA.apk \
+            --out C-OMAR-POS-V8.5.2-ULTRA.apk \
             aligned.apk
 
-          "$BUILD_TOOLS/apksigner" verify --print-certs C-OMAR-POS-V8.5.1-ULTRA.apk | tee cert.txt
+          "$BUILD_TOOLS/apksigner" verify --print-certs C-OMAR-POS-V8.5.2-ULTRA.apk | tee cert.txt
 
           grep -Fqi "$COMAR_SIGNER_SHA256" cert.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: C-OMAR-POS-V8.5.1-ULTRA
-          path: C-OMAR-POS-V8.5.1-ULTRA.apk
+          name: C-OMAR-POS-V8.5.2-ULTRA
+          path: C-OMAR-POS-V8.5.2-ULTRA.apk
           
