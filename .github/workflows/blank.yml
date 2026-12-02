@@ -1,4 +1,5 @@
-name: C OMAR POS V8.5.2 ULTRA SECURITY
+
+name: C OMAR POS V8.5.4 ULTRA SECURITY
 
 on:
   workflow_dispatch:
@@ -27,7 +28,7 @@ jobs:
       - name: Extract project
         run: |
           mkdir -p project
-          unzip -q C_OMAR_POS_V8_5_2_SQLCipher_Fix_Source.zip -d project
+          unzip -q C_OMAR_POS_V8_5_4_Logout_Source.zip -d project
 
       - name: Build and sign release
         env:
@@ -37,38 +38,20 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-
           KS=$(mktemp)
           trap 'rm -f "$KS"' EXIT
-
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
-
           export COMAR_SIGNER_SHA256=$(keytool -exportcert -keystore "$KS" -alias "$KEY_ALIAS" -storepass:env KEYSTORE_PASSWORD | sha256sum | cut -d' ' -f1)
-
           [[ "$COMAR_SIGNER_SHA256" =~ ^[0-9a-f]{64}$ ]]
-
           (cd project && gradle assembleRelease)
-
           APK=project/app/build/outputs/apk/release/app-release-unsigned.apk
-
           BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
-
           "$BUILD_TOOLS/zipalign" -P 16 -f 4 "$APK" aligned.apk
-
-          "$BUILD_TOOLS/apksigner" sign \
-            --ks "$KS" \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass env:KEYSTORE_PASSWORD \
-            --key-pass env:KEY_PASSWORD \
-            --out C-OMAR-POS-V8.5.2-ULTRA.apk \
-            aligned.apk
-
-          "$BUILD_TOOLS/apksigner" verify --print-certs C-OMAR-POS-V8.5.2-ULTRA.apk | tee cert.txt
-
+          "$BUILD_TOOLS/apksigner" sign --ks "$KS" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out C-OMAR-POS-V8.5.4-ULTRA.apk aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --print-certs C-OMAR-POS-V8.5.4-ULTRA.apk | tee cert.txt
           grep -Fqi "$COMAR_SIGNER_SHA256" cert.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: C-OMAR-POS-V8.5.2-ULTRA
-          path: C-OMAR-POS-V8.5.2-ULTRA.apk
-          
+          name: C-OMAR-POS-V8.5.4-ULTRA
+          path: C-OMAR-POS-V8.5.4-ULTRA.apk
